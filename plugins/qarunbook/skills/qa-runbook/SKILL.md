@@ -275,17 +275,19 @@ Maestro). Before starting phone testing of your own on a computer, make sure no 
 is going on it (`run_results`, or the runbook's "Testing now"); wait for it, or use another
 computer.
 
-**Where phone tests run.** Lightest first, for computers that are not powerful or are busy:
+**Where phone tests run.** Light Android is the default for Android: use it unless the app needs
+what it can't do.
+- **Light Android** (default for Android): Android 13 in a container, about 1 GB of memory instead
+  of 3+, ready in seconds once set up (about 15 minutes the first time). Its results matched a full
+  emulator's. A run with no device chosen starts it whenever the computer can run it. It has no
+  Google Play services: not for Google sign-in or push notifications. On a Mac it needs
+  `brew install colima docker`; the helper does the rest.
 - **Your own phone**, plugged in: almost nothing runs on the computer.
 - **Limrun**: phones in the cloud, nothing installed.
-- **Light Android**: Android 13 in a container, about 1 GB of memory instead of 3+, ready in
-  seconds once set up (about 15 minutes the first time). Its results matched a full emulator's.
-  It has no Google Play services: not for Google sign-in or push notifications. On a Mac it needs
-  `brew install colima docker`; the helper does the rest.
-- **A full emulator or simulator**: the heaviest; needed for Google sign-in, push, and iPhone
-  simulators (Macs only).
-The person chooses this in Run tests (or Test configuration) for each platform; suggest the
-lightest one that can test what the app needs.
+- **A full emulator or simulator**: the heaviest. Only for what Light Android can't test (Google
+  sign-in, push) and for iPhone simulators (Macs only); name the emulator in Test configuration.
+The person chooses this in Run tests (or Test configuration) for each platform; for Android,
+recommend Light Android unless the app needs Google Play services.
 
 **"I could not log in" is not a result.** A run that says couldn't check because a saved login or
 test data is wrong names it: fix the account (`set_test_account`) or the data, then run those
