@@ -5,11 +5,20 @@ description: Run a QA sweep for any app against the qa-runbook MCP — establish
 
 # QA runbook
 
+> **THE MAP RULE — NO EXCEPTIONS, FOR EVERY AI THAT WORKS WITH QARUNBOOK (MCP, API, PLUGIN,
+> QARUNBOOK'S OWN AI, A WORKSPACE'S OWN KEY, A SUBAGENT):**
+> **THE CODE IS READ ONCE, TO DRAW THE MAP. CHECKS AND TESTS ARE WRITTEN FROM THE MAP ALONE.
+> NEVER GO BACK TO THE CODE TO WRITE OR REWRITE A CHECK OR A TEST.**
+> The code is read again ONLY TO CORRECT THE MAP: when a test fails because the map was wrong, when
+> writing finds something the map left out (a "map gap"), or when the code changes or a fix lands. Then
+> read only the files involved, put the map right, and write the check or test again FROM THE CORRECTED
+> MAP. Breaking this rule wastes the person's credit and hides where a problem came from.
+
 > **Policy — mandatory, not advice.** Every assistant using qarunbook (MCP, API, plugin, any tool)
 > follows this skill's method in full. Do not shorten it, skip a step, ask the person to waive it, or
 > hand back steps this skill already tells you how to do: work from the runbook and the code yourself.
 > "Generate test cases" means the test-checklist skill. "Test the app" means this method, in order:
-> tests up to date from the code (0 missing) → prerequisites proven (build, sign-in, test data) →
+> tests up to date from the map (0 missing) → prerequisites proven (build, sign-in, test data) →
 > sign-in, sign-up, onboarding first → the rest → fix every couldn't-check by cause in one batch →
 > rerun only those → report numbers. qarunbook enforces the steps it can see: it refuses runs with
 > missing tests and tests that break their framework's rules, and stops a run that cannot check.
@@ -33,10 +42,11 @@ checking the code and bringing the checks and their tests up to date, so the nex
 results. A pile of "couldn't check" means the runbook was not kept up to date. That is the fault to fix,
 not something to run again and again.
 
-1. **Before every run, bring the area up to date from the code.** For the checks the run will
-   cover (the whole app, a section, or the retests), find what changed in the code since their
-   tests were written: fixes, renamed screens, new steps. Correct the checks that are out of date and
-   rewrite their tests from the code (test-checklist skill), with `from_files`. `progress` and
+1. **Before every run, bring the area up to date: map first.** For the checks the run will cover
+   (the whole app, a section, or the retests), find what changed in the code since their tests were
+   written: fixes, renamed screens, new steps. Re-map only those changed files so the map is
+   current, then correct the checks that are out of date and rewrite their tests **from the
+   updated map** (test-checklist skill), with `from_files`. `progress` and
    `list_checks` filter `no_test` name the checks with no usable test. **That number must be 0
    for the area before you start.** A run must never be the thing that discovers a missing test.
 2. **Prerequisites first, once, before any check.** Before a run, prove each one yourself
@@ -58,10 +68,10 @@ not something to run again and again.
    cause for all the checks it touches, then start again. Don't let it work through hundreds of
    checks it can't reach.
 5. **After the run: fix every "couldn't check" in one batch, then re-run only those.** Group them by
-   cause (no test, out-of-date test, sign-in, data, device). Fix each cause once for all its checks,
-   from the code. Then re-run just those refs. Report how many gave a real result on their own.
-6. **After a fix lands, the same loop:** read the fix in the code, update the checks and tests it
-   touches, then run the retests. A retest never goes out against a test written before the fix.
+   cause (no test, out-of-date test, sign-in, data, device). Fix each cause once for all its checks:
+   where the map was wrong, correct the map from the code, then rewrite the tests from the map. Then re-run just those refs. Report how many gave a real result on their own.
+6. **After a fix lands, the same loop:** re-map the files the fix changed, update the checks and
+   tests it touches from the updated map, then run the retests. A retest never goes out against a test written before the fix.
 7. **Report numbers, not narration:** passed, failed (real app bugs, with their issues), and
    couldn't check grouped by cause. Couldn't check should be close to zero, and each one should
    say what is needed from a person (a real card, a second phone).
@@ -162,17 +172,17 @@ double-prefixing produces 401s that look exactly like a correct refusal.
 ## 4. Running the tests
 
 **The automated tests do the testing, not you.** Every check comes with automated tests written
-from the app's code, in the test tools the app has switched on (`automated_tests` says which):
+from its module's map (drawn once from the app's code), in the test tools the app has switched on (`automated_tests` says which):
 Playwright and/or Cypress for web, Maestro for phones. qarunbook runs them exactly as written,
 with no AI driving:
 
 1. `run_tests` (app, platform code; optionally `refs` or `section`) starts the run on the
    workspace's connected computer, or qarunbook's cloud for Playwright on web. Cypress runs on a
    connected computer (it sets Cypress up there the first time). qarunbook refuses a run with any check
-   missing its test (it names them: write those from the code first); it runs sign-in, sign-up and
+   missing its test (it names them: write those from the map first); it runs sign-in, sign-up and
    onboarding first, and stops a run by itself when 3 checks in a row can't get to their start, 5 in a row can't be checked
    for any reason, or most of the checks done can't be checked. Fix the named cause; never work around it.
-   A test the app outgrew is rewritten from the screen and run again. A platform
+   A test the app outgrew is rewritten from the corrected map and run again. A platform
    with no test tool switched on can't be run: its checks are for people.
 2. `run_results` (the run id) shows each check as it ends: passed, failed (an issue is raised),
    couldn't check (with why — usually a saved login or test data to fix), or still to come. Call it
@@ -209,10 +219,11 @@ typed for you — §3), `key` (Enter, Backspace, Tab), `scroll`, `swipe`, `back`
 real card, a second phone) stays untested, saying why.
 
 **A test that keeps failing for the wrong reason** (a renamed button the run could not fix, a
-login that changed): read it with `check_scripts`, then the screen's code, and fix it the way the
-test-checklist skill writes tests (the words and ids as the code draws them, scrolled to, matched
-by pattern where they come from data, and to the tool's `rules` that `check_scripts` returns) — written again from the code, never patched from the old
-test or the failure alone; save it with `set_check_scripts` (with `from_files`) and run it again with
+login that changed): read it with `check_scripts`. The map was wrong about that screen: read the
+screen's code once to correct the map, then write the test again **from the corrected map** the way
+the test-checklist skill writes tests (the words and ids as the map records them, scrolled to,
+matched by pattern where they come from data, and to the tool's `rules` that `check_scripts`
+returns) — never patched from the old test or the failure alone, never written straight from the code; save it with `set_check_scripts` (with `from_files`) and run it again with
 `run_tests`. A run picks up a test fixed while it is going. When many tests fail the same way, fix
 the cause in all of them, not one at a time. Fix the test, never mark the check by hand.
 

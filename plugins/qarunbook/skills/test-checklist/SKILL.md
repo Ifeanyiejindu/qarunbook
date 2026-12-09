@@ -5,11 +5,21 @@ description: Build a complete QA test plan for an app — every module, feature 
 
 # Building a test checklist
 
+> **THE MAP RULE — NO EXCEPTIONS, FOR EVERY AI THAT WORKS WITH QARUNBOOK (MCP, API, PLUGIN,
+> QARUNBOOK'S OWN AI, A WORKSPACE'S OWN KEY, A SUBAGENT):**
+> **THE CODE IS READ ONCE, TO DRAW THE MAP. CHECKS AND TESTS ARE WRITTEN FROM THE MAP ALONE.
+> NEVER GO BACK TO THE CODE TO WRITE OR REWRITE A CHECK OR A TEST.**
+> The code is read again ONLY TO CORRECT THE MAP: when a test fails because the map was wrong, when
+> writing finds something the map left out (a "map gap"), or when the code changes. Then read only the
+> files involved, put the map right, and write the check or test again FROM THE CORRECTED MAP. So the
+> map must hold everything a test needs: every element, how a test finds it, where it sits, what covers
+> it. Breaking this rule wastes the person's credit and hides where a problem came from.
+
 > **Policy — mandatory, not advice.** Every assistant using qarunbook (MCP, API, plugin, any tool)
 > follows these rules in full. Do not shorten it, skip a step, ask the person to waive it, or
 > hand back steps this skill already tells you how to do: work from the runbook and the code yourself.
 > "Generate test cases" means this skill: every check AND its automated test, from one code read. "Test the app" means this method, in order:
-> tests up to date from the code (0 missing) → prerequisites proven (build, sign-in, test data) →
+> tests up to date from the map (0 missing) → prerequisites proven (build, sign-in, test data) →
 > sign-in, sign-up, onboarding first → the rest → fix every couldn't-check by cause in one batch →
 > rerun only those → report numbers. qarunbook enforces the steps it can see: it refuses runs with
 > missing tests and tests that break their framework's rules, and stops a run that cannot check.
@@ -48,12 +58,19 @@ in this order — the **code map** — and keep the map as notes while you work:
 3. **Checks from the map**: the main path through each journey, each validation and error the code
    handles, each condition, each email — in the screen's own words, with the exact expected result
    the map shows.
+   - **How a test finds each element**: web role and accessible name, label, placeholder,
+     data-testid; phone testID, accessibilityLabel, the text as drawn (after any uppercase styling);
+     what repeats (list rows, cards) and how one is told apart; what sits below the fold; which
+     sheets, dialogs, toasts or prompts appear on the way and how each is closed; where the keyboard
+     opens. **The map is the only thing checks and tests are written from — nobody reads this code
+     again to write them** — so anything a test needs that is not here is a gap in the map.
 4. **Tests from the map** (below): every name, message and wait in a test is an entry in the map.
+   Never open the code to write a test.
 5. **An existing checklist** is only compared after the map is made: keep a check that matches,
    correct one the code contradicts (`update_check`), flag one whose feature the code doesn't have,
    and add what the map has that it lacks (`add_check`).
-6. **When the code changes**, map again only the modules whose files changed, then redraw their
-   checks and tests.
+6. **When the code changes**, map again only the changed files of the modules they belong to, then
+   redraw those modules' checks and tests from the updated map.
 
 Walk every codebase the product ships from — backend, web, each mobile app — and
 build the module list from what is actually there:
@@ -256,25 +273,27 @@ switch one on when the person asks (Test configuration → Automated tests in th
 on, the checklist is for people only: write no tests.
 
 **The rule — never broken, whoever writes them (qarunbook's AI, the person's own key, you):** the
-checklist says *what* a check tests; the code says *how*. Every test is written from the source
-files of the screens its check goes through — never from the checklist's wording alone, never from
-a list of words, never from another generated test (not even translating Playwright into Cypress).
+checklist says *what* a check tests; the map says *how*. Every test is written from its module's
+map, which was drawn from the source files of the screens its check goes through — never from the
+checklist's wording alone, never from a list of words, never from another generated test (not even
+translating Playwright into Cypress), and **never by going back to the code**.
 - Human checks and their tests come from the **same reading of the code — the module's map**:
   write a module's checks, then its tests from the same map, before moving on.
-- When the code shows a check is out of date (a renamed button, a step that no longer exists, a
+- When the map shows a check is out of date (a renamed button, a step that no longer exists, a
   message worded differently), **correct the check** (`update_check`), then write the test for the
   corrected check. Never "correct" a check to hide a real bug.
-- When a test tool is switched on for a checklist that had no tests in it, **go back to the code**
-  for every check: write its test from the code, correct the checks that are out of date, and add
-  the checks a section is missing (`add_check`), each with its test.
-- **Where the code comes from** doesn't change the rule, but use the **most up-to-date** code. Look
+- When a test tool is switched on for a checklist that had no tests in it, write every check's
+  test **from its module's map**, correct the checks the map shows are out of date, and add the
+  checks a section is missing (`add_check`), each with its test. A module with no map yet is
+  mapped first (the code read once), then written from.
+- **Where the code comes from** (for drawing or correcting the map) doesn't change the rule, but use the **most up-to-date** code. Look
   at every source you can reach: the local folder, your own GitHub access, and qarunbook's
   (`code_sources`, `repo_files`, `read_repo_file`). Use the one that's newest. Local is often ahead
   of GitHub (changes not yet committed or pushed: check `git status` and `git log` against the
   remote), or GitHub is ahead of an old local checkout. Make sure it's the branch the app being
   tested is built from. Say in one line which source you used and why. Nothing has to be installed
   first, not the qarunbook helper and not a test tool.
-- Every test names the files it was written from (`set_check_scripts` `from_files`), as paths in
+- Every test names the files its map entries came from (`set_check_scripts` `from_files`), as paths in
   the repository (or `repository:path`). qarunbook refuses a test without them.
 - Every test follows its tool's own rules and best practice — how Playwright, Cypress and Maestro
   actually read a test (whole-text regex in Maestro, tab labels reading "Home\nTab 1 of 5" on iOS,
@@ -284,25 +303,26 @@ a list of words, never from another generated test (not even translating Playwri
   every test to them. A test that breaks one of them is wrong even if it passes once.
 
 - If the app's checklists are written by qarunbook's AI or the person's own key, qarunbook writes
-  the tests itself, from the code, under the same rule — a checklist written from the code comes
-  with its tests, and switching a tool on (or **Write … tests from the code**) goes back to the
-  code for every check.
+  the tests itself, from the map, under the same rule — the code is read once to map each module,
+  and its checks and tests are written from that map.
 - If **you** write the checklists (the person's own assistant), write the tests yourself, a
   section at a time, in each framework that is on, and save each with `set_check_scripts` (its
   description has the exact format for Playwright, Cypress and Maestro), naming the files in
   `from_files`. Follow the method below.
 
-### The method: every test from the screen's code
+### The method: every test from the module's map
 
-You have the code, so nothing about a screen is a guess: what it says, where things sit, how they
-are styled, how a person gets there. A test that taps a name the screen does not draw, or a thing
-it never scrolled to, fails on every run. Read before you write.
+The map was drawn from the code, so nothing about a screen is a guess: what it says, where things
+sit, how they are styled, how a person gets there. A test that taps a name the screen does not
+draw, or a thing it never scrolled to, fails on every run. **Everything below is recorded in the map
+when the module is mapped, and the test is written from the map.** When the map does not have
+something a test needs, that is a map gap: read that screen's code once to add it to the map, then
+write from the map. Never write from the checklist's wording, a screenshot or memory.
 
-1. **Open the screen before writing a step.** For each step, open the file that draws that screen
-   — web: the route's page and the components it renders; phones: the screen under `app/` or
-   `screens/` and its components — and the files that lead to it (links, tabs, menus,
-   `router.push`, `navigation.navigate`). Follow that path in the test. Never write from the
-   checklist's wording, a screenshot or memory.
+1. **Follow the screen's path in the map.** For each step, the screen that draws it (web: the
+   route's page and the components it renders; phones: the screen under `app/` or `screens/` and its
+   components) and the way there (links, tabs, menus, `router.push`, `navigation.navigate`), as
+   the map records them. Follow that path in the test.
 2. **Take each name as the code draws it.**
    - An id first: `testID` (React Native; Maestro `id:`), `data-testid` (web; `getByTestId`,
      `[data-testid=…]`).
@@ -366,7 +386,7 @@ checks go to the AI tester; the rest are never tried by a run.
 
 Do this for every test, every time, including tests a subagent wrote. It is not optional overhead.
 
-1. **Walk the screen as the code draws it at that moment**, step by step. For every tap and every
+1. **Walk the screen as the map records it at that moment**, step by step. For every tap and every
    assertion ask:
    - Is it on screen now, or must it be scrolled to first (`scrollUntilVisible`, rule 2)?
    - Is a dialog, bottom sheet, toast or permission prompt covering it (rule 9)? Close it first.
@@ -393,17 +413,17 @@ tests first, in a run of their own, and stops itself when 5 of them (and over a 
 match the app. After the first three tests of a section, save them
 and run them: `run_tests` (app, platform, `refs`) on each platform, then `run_results`. A test
 that stopped because it could not find something is your mistake, not the app's — read that
-screen's code again, find what you got wrong, and fix the same thing in every test of the section
-before writing more. Only then write the rest, and run the section once it is saved.
+screen's code again **to correct the map** (what it got wrong or left out), then fix the same thing
+in every test of the section **from the corrected map** before writing more. Only then write the rest, and run the section once it is saved.
 
 When nothing can run them (no connected computer, the device is busy), save them and tell the
 person plainly which sections' tests have not been proven yet.
 
 ## Keep it up to date after every fix
 
-The checklist is never finished. Whenever a fix lands or a screen changes, go back to the code
-for the area it touched. Correct the checks it made out of date, and rewrite their tests from the
-code before anyone runs them. A run should never be what finds a missing or out-of-date test.
+The checklist is never finished. Whenever a fix lands or a screen changes, re-map the files it
+touched (only those) so the map is current. Correct the checks it made out of date, and rewrite
+their tests from the updated map before anyone runs them. A run should never be what finds a missing or out-of-date test.
 Before you hand over to a run, `progress` must show `no_usable_test` at 0 for the area, and the
 saved sign-in must be proven to work (see "The method" in the qa-runbook skill).
 
