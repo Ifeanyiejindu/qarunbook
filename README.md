@@ -1,5 +1,7 @@
 # qarunbook
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ifeanyiejindu-qarunbook-40241df0/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ifeanyiejindu-qarunbook-40241df0)
+
 ![qarunbook — checks filling in across web, Android and iOS](assets/qarunbook-hero.gif)
 
 **Work out what needs testing, then actually get it tested.**
